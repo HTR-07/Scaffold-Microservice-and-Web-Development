@@ -1,7 +1,6 @@
-import { createResource, listResources } from "./resources";
+import { createProduct, listProducts } from "./products";
 import { Elysia, t } from "elysia";
 import { getCatalogProducts } from "./catalog";
-
 
 const CatalogProductSchema = t.Object({
   id: t.String(),
@@ -18,25 +17,27 @@ const CatalogValidationErrorSchema = t.Object({
   error: t.Object({
     code: t.Literal("VALIDATION_ERROR"),
     message: t.Literal("available must be true or false"),
-    details: t.Array(t.Object({
-      field: t.Literal("available"),
-      reason: t.Literal("invalid_value"),
-    })),
+    details: t.Array(
+      t.Object({
+        field: t.Literal("available"),
+        reason: t.Literal("invalid_value"),
+      }),
+    ),
   }),
 });
 
-const ResourceSchema = t.Object({
+const ProductSchema = t.Object({
   id: t.String(),
-  code: t.String(),
+  sku: t.String(),
   name: t.String(),
-  isActive: t.Boolean(),
+  priceSatang: t.Number(),
   createdAt: t.Date(),
 });
 
 const ConflictErrorSchema = t.Object({
   error: t.Object({
-    code: t.Literal("CODE_ALREADY_EXISTS"),
-    message: t.Literal("Code already exists"),
+    code: t.Literal("SKU_ALREADY_EXISTS"),
+    message: t.Literal("SKU already exists"),
   }),
 });
 
@@ -75,33 +76,32 @@ export const app = new Elysia()
       },
     },
   )
-  // --- เพิ่ม 2 route นี้ต่อลงมา ---
   .get(
-    "/api/v1/resources",
+    "/api/v1/products",
     async () => {
-      const data = await listResources();
+      const data = await listProducts();
       return { data };
     },
     {
       response: {
-        200: t.Object({ data: t.Array(ResourceSchema) }),
+        200: t.Object({ data: t.Array(ProductSchema) }),
       },
     },
   )
   .post(
-    "/api/v1/resources",
+    "/api/v1/products",
     async ({ body, set }) => {
       try {
-        const created = await createResource(body);
+        const created = await createProduct(body);
         set.status = 201;
         return { data: created };
       } catch (err) {
-        if (err instanceof Error && err.message === "CODE_ALREADY_EXISTS") {
+        if (err instanceof Error && err.message === "SKU_ALREADY_EXISTS") {
           set.status = 409;
           return {
             error: {
-              code: "CODE_ALREADY_EXISTS" as const,
-              message: "Code already exists" as const,
+              code: "SKU_ALREADY_EXISTS" as const,
+              message: "SKU already exists" as const,
             },
           };
         }
@@ -111,12 +111,13 @@ export const app = new Elysia()
     {
       body: t.Object({
         id: t.String(),
-        code: t.String(),
+        sku: t.String(),
         name: t.String(),
-        isActive: t.Optional(t.Boolean()),
+        priceSatang: t.Number({ minimum: 0 }),
+        createdAt: t.Optional(t.Date()),
       }),
       response: {
-        201: t.Object({ data: ResourceSchema }),
+        201: t.Object({ data: ProductSchema }),
         409: ConflictErrorSchema,
       },
     },
