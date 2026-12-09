@@ -1,6 +1,7 @@
 import { createProduct, listProducts } from "./products";
 import { Elysia, t } from "elysia";
 import { getCatalogProducts } from "./catalog";
+import { authDemoRoutes } from "./auth";
 
 const CatalogProductSchema = t.Object({
   id: t.String(),
@@ -42,6 +43,7 @@ const ConflictErrorSchema = t.Object({
 });
 
 export const app = new Elysia()
+  .use(authDemoRoutes)
   .get(
     "/health",
     () => ({ status: "ok" as const }),
@@ -88,7 +90,7 @@ export const app = new Elysia()
       },
     },
   )
-  .post(
+.post(
     "/api/v1/products",
     async ({ body, set }) => {
       try {

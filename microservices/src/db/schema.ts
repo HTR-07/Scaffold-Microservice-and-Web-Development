@@ -15,3 +15,6 @@ export const resources = sqliteTable("resources", {
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
+
+
+
