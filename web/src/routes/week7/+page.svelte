@@ -2,35 +2,41 @@
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
-  let isLoggedIn = $state(false);
-  let demoMessage = $state('');
-
-  function toggleDemoAuth() {
-    isLoggedIn = !isLoggedIn;
-    demoMessage = isLoggedIn
-      ? 'สถานะ: ทดลองเข้าสู่ระบบ (mock UI เท่านั้น)'
-      : 'สถานะ: ทดลองออกจากระบบ (mock UI เท่านั้น)';
-  }
+  let demoSignedIn = $state(false);
 </script>
 
 <main>
-  <h1>รายการสินค้า</h1>
+  <h1>ทรัพยากรตัวอย่าง</h1>
+  <p>รายการมาจาก Web-owned mock; ไม่ได้เรียก Microservice API</p>
 
-  {#if data.state === 'http-error' || data.state === 'invalid-data' || data.state === 'network-error'}
-    <p>{data.message}</p>
-  {:else if data.state === 'empty'}
-    <p>ยังไม่มีข้อมูลตัวอย่าง</p>
+  {#if demoSignedIn}
+    <button type="button" onclick={() => (demoSignedIn = false)}>
+      ออกจากระบบตัวอย่าง
+    </button>
+    <p role="status">สถานะ UI: เข้าระบบตัวอย่างในหน้านี้แล้ว</p>
   {:else}
-    <ul>
-      {#each data.resources as item (item.id)}
-        <li>{item.code} — {item.name} ({item.isActive ? 'Active' : 'Inactive'})</li>
-      {/each}
-    </ul>
+    <button type="button" onclick={() => (demoSignedIn = true)}>
+      เข้าสู่ระบบตัวอย่าง
+    </button>
+    <p role="status">สถานะ UI: ยังไม่ได้เข้าสู่ระบบตัวอย่าง</p>
   {/if}
 
-  <button type="button" onclick={toggleDemoAuth}>
-    {isLoggedIn ? 'logout (ทดลอง)' : 'login (ทดลอง)'}
-  </button>
+  <h2>รายการ</h2>
+  {#if data.state === 'ready'}
+    <ul>
+      {#each data.resources as resource (resource.id)}
+        <li>
+          <strong>{resource.name}</strong>
+          <span>{resource.code}</span>
+          <span>{resource.isActive ? 'พร้อมใช้งาน' : 'ปิดใช้งาน'}</span>
+        </li>
+      {/each}
+    </ul>
+  {:else if data.state === 'empty'}
+    <p>ไม่พบ resources ใน mock</p>
+  {:else}
+    <p role="alert">{data.message}</p>
+  {/if}
 
-  <p>{demoMessage || 'สถานะ: โหลดข้อมูลตัวอย่างผ่าน +page.ts (ยังไม่ตรวจสิทธิ์จริง)'}</p>
+  <p>สถานะ demo login เปลี่ยน UI เท่านั้น ไม่ได้ป้องกันข้อมูลใน API</p>
 </main>
