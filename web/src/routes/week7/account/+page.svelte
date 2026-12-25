@@ -1,4 +1,4 @@
 <main>
-  <h1>บัญชีตัวอย่าง</h1>
-  <p>หน้านี้เป็นตัวอย่างสำหรับทดสอบ route ยังไม่มีข้อมูลผู้ใช้หรือ session จริง</p>
+  <h1>หน้า account preview</h1>
+  <p>หน้าตัวอย่างบัญชีสำหรับทดสอบ routing — ไม่มี authorization check</p>
 </main>
